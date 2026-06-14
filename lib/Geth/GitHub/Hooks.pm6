@@ -1,6 +1,7 @@
 unit class Geth::GitHub::Hooks;
 
 use Geth::GitHub::Hooks::Preprocessor;
+use Geth::Events;
 
 use HTTP::Server::Tiny;
 use JSON::Tiny;
@@ -45,53 +46,6 @@ submethod TWEAK {
     }
 }
 
-class Event {
-    has $.repo;
-    has $.repo-full;
-    has $.stars;
-    has $.issues;
-    has %.query;
-    has $.meta;
-}
-
-class Event::Push is Event {
-    has $.compare-url;
-    has @.commits;
-
-    class Commit {
-        has $.sha;
-        has $.branch;
-        has $.url;
-        has $.title;
-        has $.message;
-        has $.author;
-        has $.committer;
-        has @.files;
-    }
-}
-
-class Event::PullRequest is Event {
-    has $.number;
-    has $.url;
-    has $.title;
-    has $.sender;
-}
-
-class Event::Issues::Assigned is Event {
-    has $.sender;
-    has $.assignee;
-    has $.url;
-    has $.title;
-    method self-self { $!sender eq $!assignee }
-}
-class Event::Issues::Unassigned is Event {
-    has $.sender;
-    has $.assignee;
-    has $.url;
-    has $.title;
-    method self-self { $!sender eq $!assignee }
-}
-
 sub make-event ($e, :$event, :$query) {
     Geth::GitHub::Hooks::Preprocessor.new.preprocess($e, :$event);
     my %basics =
@@ -107,11 +61,11 @@ sub make-event ($e, :$event, :$query) {
 
     given $event {
         when 'push' {
-            Event::Push.new:
+            Geth::Event::Push.new:
                 |%basics,
                 compare-url => $e<compare>,
                 commits     => $e<commits>.map: -> $commit {
-                    Event::Push::Commit.new:
+                    Geth::Event::Push::Commit.new:
                         sha       => $commit<id>,
                         branch    => $e<ref>.subst(/^'refs/heads/'/, ''),
                         url       => $commit<url>,
@@ -126,7 +80,7 @@ sub make-event ($e, :$event, :$query) {
                 };
         }
         when $event eq 'pull_request' and $e.<action> eq 'opened' {
-            Event::PullRequest.new:
+            Geth::Event::PullRequest.new:
                 |%basics,
                 sender => $e<sender><login>,
                 number => $e<pull_request><number>,
@@ -135,7 +89,7 @@ sub make-event ($e, :$event, :$query) {
             ;
         }
         when $event eq 'issues' and $e.<action> eq 'assigned' {
-            Event::Issues::Assigned.new: |%basics,
+            Geth::Event::Issues::Assigned.new: |%basics,
                 sender   => $e<sender><login>,
                 assignee => $e<assignee><login>,
                 url      => $e<issue><html_url>,
@@ -143,7 +97,7 @@ sub make-event ($e, :$event, :$query) {
             ;
         }
         when $event eq 'issues' and $e.<action> eq 'unassigned' {
-            Event::Issues::Unassigned.new: |%basics,
+            Geth::Event::Issues::Unassigned.new: |%basics,
                 sender   => $e<sender><login>,
                 assignee => $e<assignee><login>,
                 url      => $e<issue><html_url>,

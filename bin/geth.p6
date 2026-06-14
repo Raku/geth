@@ -31,8 +31,10 @@ class Geth::Plugin::Uptime {
     :channels( %*ENV<GETH_DEBUG> ?? |('#zofbot', '#perl6') !! |conf<channels> ),
     :plugins(
         Geth::Plugin::GitHub.new(
-            :host(conf<hooks-listen-host>),
-            :port(conf<hooks-listen-port>),
+            :github-host(conf<github-hooks-listen-host>),
+            :github-port(conf<github-hooks-listen-port>),
+            :sourcehut-host(conf<sourcehut-hooks-listen-host>),
+            :sourcehut-port(conf<sourcehut-hooks-listen-port>),
         ),
         Geth::Plugin::Info.new,
         Geth::Plugin::Uptime.new,

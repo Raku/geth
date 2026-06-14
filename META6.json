@@ -18,9 +18,11 @@
         "WWW"
     ],
     "provides"     : {
-        "Geth::Config" : "lib/Geth/Config.pm6",
+        "Geth::Config": "lib/Geth/Config.pm6",
+        "Geth::Events": "lib/Geth/Events.pm6",
         "Geth::GitHub::Hooks": "lib/Geth/GitHub/Hooks.pm6",
         "Geth::GitHub::Hooks::Preprocessor": "lib/Geth/GitHub/Hooks/Preprocessor.pm6",
+        "Geth::SourceHut::Hooks": "lib/Geth/SourceHut/Hooks.pm6",
         "Geth::Plugin::GitHub": "lib/Geth/Plugin/GitHub.pm6"
     },
     "authors"       : ["Zoffix Znet"],

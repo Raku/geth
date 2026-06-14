@@ -1,5 +1,5 @@
 sub swap-meta-info-to-meta-json ($e) {
-    return unless $e ~~ Geth::GitHub::Hooks::Event::Push
+    return unless $e ~~ Geth::Event::Push
         and $e.commits == 1;
 
     my $c = $e.commits.head;
