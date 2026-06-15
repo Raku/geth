@@ -43,47 +43,5 @@ Put it in a var:
 
 Then create a webhook with:
 
-    curl --oauth2-bearer "$oauth_token" -H 'Content-Type: application/json' -d '{"query": "mutation { \
-        createGitWebhook(config: { \
-            repositoryID: $repo_id \
-            url: \"$hook_url\" \
-            events:[GIT_POST_RECEIVE] \
-            query: \"query { webhook { \
-                event, \
-                repository { \
-                    name \
-                    owner { \
-                        canonicalName \
-                    } \
-                } \
-                ... on GitEvent { \
-                    updates { \
-                        ref { \
-                            name \
-                        } \
-                        old { \
-                            id \
-                        } \
-                        new { \
-                            id \
-                        } \
-                        log { \
-                            results { \
-                                id \
-                                diff \
-                                author { \
-                                    name \
-                                    time \
-                                } \
-                                committer { \
-                                    name \
-                                    time \
-                                } \
-                                message \
-                            } \
-                        } \
-                    } \
-                } \
-            }}\" \
-        }) { id } }"}' https://git.sr.ht/query
+curl --oauth2-bearer "$oauth_token" -H 'Content-Type: application/json' -d "{\"query\": \"mutation { createGitWebhook(config: { repositoryID: $repo_id url: \\\"$hook_url\\\" events:[GIT_POST_RECEIVE] query: \\\"query { webhook { event, ... on GitEvent { repository { name, owner { canonicalName } } updates { ref { name } old { id } new { id } log { results { id, diff, author { name, time } committer { name, time } message } } } } }}\\\" }) { id } }\"}" https://git.sr.ht/query
 
