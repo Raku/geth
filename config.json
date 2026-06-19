@@ -1,6 +1,8 @@
 {
-    "hooks-listen-port": 8888,
-    "hooks-listen-host": "0.0.0.0",
+    "github-hooks-listen-port": 8888,
+    "github-hooks-listen-host": "0.0.0.0",
+    "sourcehut-hooks-listen-port": 9999,
+    "sourcehut-hooks-listen-host": "0.0.0.0",
 
     "nick": "Geth",
     "host": "irc.libera.chat",

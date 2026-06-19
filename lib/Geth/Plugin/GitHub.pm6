@@ -5,9 +5,12 @@ use IRC::TextColor;
 use Geth::Config;
 use Geth::GitHub::Hooks;
 use Geth::GitHub::Hooks::Preprocessor;
+use Geth::SourceHut::Hooks;
 
-has $.host is required;
-has $.port is required;
+has $.github-host is required;
+has $.github-port is required;
+has $.sourcehut-host is required;
+has $.sourcehut-port is required;
 
 constant &Δ = &irc-style-text;
 constant THROTTLE_LINES_UNTHROTTLED_MAX = 5;
@@ -38,7 +41,7 @@ method irc-to-me (
 
 method irc-started {
     start react {
-        whenever Geth::GitHub::Hooks.new(:$!host, :$!port, :9debug) -> $e {
+        sub process-event($e) {
             my @chans = ($e.query<chan> // '').split: ',';
             @chans .= map({ when ‘#perl6’ | ‘#perl6-dev’ { S/perl6/raku/ }; $_ });
             my @bot-chans = |conf<channels>;
@@ -59,6 +62,13 @@ method irc-started {
             }
 
             CATCH { default { .gist.say } }
+        }
+
+        whenever Geth::GitHub::Hooks.new(:host($!github-host), :port($!github-port), :9debug) -> $e {
+            process-event($e);
+        }
+        whenever Geth::SourceHut::Hooks.new(:host($!sourcehut-host), :port($!sourcehut-port), :9debug) -> $e {
+            process-event($e);
         }
     }
 }
@@ -92,7 +102,7 @@ sub make-text ($e) {
         return $res;
     }
 
-    when $e ~~ Geth::GitHub::Hooks::Event::Push {
+    when $e ~~ Geth::Event::Push {
         if $e.commits.elems > 3 {
             my @authors  = $e.commits».author.unique».&karma-name;
             my @branches = $e.commits».branch.unique.sort;
@@ -120,13 +130,13 @@ sub make-text ($e) {
             join "\n", flat $e.commits.map: *.&make-full-commit-message: $e;
         }
     }
-    when $e ~~ Geth::GitHub::Hooks::Event::PullRequest {
+    when $e ~~ Geth::Event::PullRequest {
         prefix-lines $e.repo,
             "&karma-name($e.sender) created pull request #$e.number(): "
             ~ Δ(:style<bold>, $e.title),
             Δ(:style<bold>, 'review:') ~ " $e.url()";
     }
-    when $e ~~ Geth::GitHub::Hooks::Event::Issues::Assigned {
+    when $e ~~ Geth::Event::Issues::Assigned {
         prefix-lines $e.repo,
             $e.self-self
             ?? "$e.sender() self-assigned " ~ Δ(:style<bold>, $e.title)
@@ -134,7 +144,7 @@ sub make-text ($e) {
             !! "$e.sender() assigned to " ~ Δ(:style<bold>, $e.assignee)
                 ~ " Issue " ~ Δ(:style<bold>, $e.title) ~ " $e.url()"
     }
-    when $e ~~ Geth::GitHub::Hooks::Event::Issues::Unassigned {
+    when $e ~~ Geth::Event::Issues::Unassigned {
         prefix-lines $e.repo,
             $e.self-self
             ?? "$e.sender() self-unassigned " ~ Δ(:style<bold>, $e.title)
@@ -161,8 +171,7 @@ sub make-full-commit-message ($c, $e) {
         ));
     }
 
-    my $review = Δ(:style<bold>, 'review:')
-        ~ " https://github.com/$e.repo-full()/commit/$c.sha.substr(0, 10)";
+    my $review = Δ(:style<bold>, 'review:') ~ " $c.url()";
 
     prefix-lines $e.repo ~ ("/$c.branch()" unless $c.branch eq 'master'),
         $header, $message, $review, (
