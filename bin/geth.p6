@@ -1,7 +1,3 @@
-#!/usr/bin/env perl6
-
-use lib <lib>;
-
 use Number::Denominate;
 use IRC::Client;
 use Geth::Config;
@@ -9,9 +5,9 @@ use Geth::Plugin::GitHub;
 
 class Geth::Plugin::Info {
     multi method irc-to-me ($ where /^ \s* ['help' | 'source' ] '?'? \s* $/) {
-        "Source at https://github.com/perl6/geth "
+        "Source at https://github.com/Raku/geth "
         ~ "To add repo, add an 'application/json' webhook on GitHub "
-        ~ "pointing it to https://geth.svc.tyil.net/?chan=%23perl6 and choose "
+        ~ "pointing it to https://webhooks.liz.nl/?chan=%23raku and choose "
         ~ "'Send me everything' for events to send | use `ver URL to commit` "
         ~ "to fetch version bump changes";
     }
@@ -23,10 +19,10 @@ class Geth::Plugin::Uptime {
     }
 }
 
-.run with IRC::Client.new:
+my $client = IRC::Client.new(
     :debug,
-    :nick(conf<nick>),
-    :username<zofbot-geth>,
+    :nick([conf<nick>, 'Geth_', 'Geth__', 'Geth___']),
+    :username<Geth>,
     :host(%*ENV<GETH_IRC_HOST> // conf<host>),
     :channels( %*ENV<GETH_DEBUG> ?? |('#zofbot', '#perl6') !! |conf<channels> ),
     :plugins(
@@ -36,4 +32,12 @@ class Geth::Plugin::Uptime {
         ),
         Geth::Plugin::Info.new,
         Geth::Plugin::Uptime.new,
-    );
+    )
+).run;
+
+react {
+	whenever signal(SIGINT) {
+		$client.stop;
+		exit(0);
+	}
+}

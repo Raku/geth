@@ -3,16 +3,24 @@
     "hooks-listen-host": "0.0.0.0",
 
     "nick": "Geth",
-    "host": "irc.freenode.net",
+    "host": "irc.libera.chat",
     "channels": [
-        "#perl6",
-        "#perl6-dev",
-        "#raku",
-        "#raku-dev",
-        "#perl6-toolchain",
-        "#perl6-macros",
-        "#zofbot",
-        "#moarvm",
-        "#cro"
+      "#cro",
+      "#moarvm",
+      "#raku",
+      "#raku-dev",
+      "#raku-doc",
+      "#raku-infra",
+      "#raku-l10n",
+      "#raku-rak",
+      "#raku-rakuast",
+      "#raku-infra",
+      "#raku-sparrow",
+      "#raku-star",
+      "#raku-steering-council",
+      "#raku-community-modules",
+      "#raku-zef",
+      "#mugs",
+      "#red"
     ]
 }
