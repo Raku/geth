@@ -12,8 +12,7 @@
     "JSON::Tiny",
     "Number::Denominate",
     "URI::Encode",
-    "WWW",
-    "Log:auth<cpan:TYIL>"
+    "WWW"
   ],
   "description": "GitHub Push Updates to IRC Bot",
   "license": "Artistic-2.0",
