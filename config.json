@@ -1,6 +1,7 @@
 {
     "hooks-listen-port": 8888,
     "hooks-listen-host": "0.0.0.0",
+
     "nick": "Geth",
     "host": "irc.libera.chat",
     "channels": [

@@ -3,7 +3,7 @@ use IRC::Client;
 use Geth::Config;
 use Geth::Plugin::GitHub;
 
-class Geth::Plugin::Info is IRC::Client::Plugin {
+class Geth::Plugin::Info {
     multi method irc-to-me ($ where /^ \s* ['help' | 'source' ] '?'? \s* $/) {
         "Source at https://github.com/Raku/geth "
         ~ "To add repo, add an 'application/json' webhook on GitHub "
@@ -13,7 +13,7 @@ class Geth::Plugin::Info is IRC::Client::Plugin {
     }
 }
 
-class Geth::Plugin::Uptime is IRC::Client::Plugin {
+class Geth::Plugin::Uptime {
     multi method irc-to-me ($ where /^ \s* 'uptime' '?'? \s* $/) {
         denominate now - INIT now;
     }
@@ -24,7 +24,7 @@ my $client = IRC::Client.new(
     :nick([conf<nick>, 'Geth_', 'Geth__', 'Geth___']),
     :username<Geth>,
     :host(%*ENV<GETH_IRC_HOST> // conf<host>),
-    :channels( |conf<channels> ),
+    :channels( %*ENV<GETH_DEBUG> ?? |('#zofbot', '#perl6') !! |conf<channels> ),
     :plugins(
         Geth::Plugin::GitHub.new(
             :host(conf<hooks-listen-host>),
