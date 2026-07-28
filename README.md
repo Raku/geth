@@ -1,11 +1,11 @@
 # Geth
 
-An IRC bot written in the Perl 6 programming language, to announce GitHub
+An IRC bot written in the Raku programming language, to announce GitHub
 commits to various channels.
 
 ## Webhook Endpoint
 
-The webhook endpoint is `https://geth.svc.tyil.net/?chan=#perl6` where `#perl6`
+The webhook endpoint is, e.g.: `https://geth.svc.tyil.net/?chan=#raku` where `#raku`
 is the channel to report the commits to. Multiple channels can be specified,
 separated with commas.
 
